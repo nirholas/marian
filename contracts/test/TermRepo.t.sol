@@ -141,10 +141,81 @@ contract TermRepoTest is Base {
         repo.foreclose(id);
         vm.stopPrank();
 
-        assertEq(nvda.balanceOf(rescuer), 900e18, "collateral not delivered");
+        // Principal plus the 5% bonus, $84,000 of NVDA at $180.
+        assertEq(nvda.balanceOf(rescuer), uint256(84_000e18) / 180, "collateral not delivered");
         vm.prank(SAVER);
         uint256 got = repo.redeem(id);
         assertEq(got, 80_000 * USDG_ONE + repo.interestFor(80_000 * USDG_ONE, TERM), "saver not made whole");
+    }
+
+    /// @dev Matches a 30-day $80,000 note against 900 NVDA ($162,000 at $180) and lets it lapse
+    ///      past grace, so the next call is a valid foreclosure.
+    function _defaultedNote() internal returns (uint256 id, address rescuer) {
+        vm.prank(SAVER);
+        id = repo.lend(80_000 * USDG_ONE, TERM);
+        vm.prank(BORROWER);
+        repo.borrow(id, address(nvda), 900e18);
+        skip(TERM + 2 days);
+
+        rescuer = address(0xBEEF);
+        usdg.mint(rescuer, 200_000 * USDG_ONE);
+        vm.prank(rescuer);
+        usdg.approve(address(repo), type(uint256).max);
+    }
+
+    function test_forecloserGetsPrincipalPlusTheBonusAndTheBorrowerKeepsTheRest() public {
+        (uint256 id, address rescuer) = _defaultedNote();
+        uint256 borrowerBefore = nvda.balanceOf(BORROWER);
+
+        vm.prank(rescuer);
+        repo.foreclose(id);
+
+        // $80,000 principal plus the default 5% bonus is $84,000 of NVDA at $180.
+        uint256 seized = uint256(84_000e18) / 180;
+        assertEq(nvda.balanceOf(rescuer), seized, "forecloser not paid principal plus bonus");
+        assertEq(nvda.balanceOf(BORROWER) - borrowerBefore, 900e18 - seized, "surplus not returned to borrower");
+        assertEq(nvda.balanceOf(address(repo)), 0, "collateral left behind");
+    }
+
+    function test_foreclosureBonusFollowsTheRiskParam() public {
+        vm.prank(OWNER);
+        repo.setRiskParams(15_000, 1 days, 1_000);
+        (uint256 id, address rescuer) = _defaultedNote();
+
+        vm.prank(rescuer);
+        repo.foreclose(id);
+
+        // 10% bonus: $88,000 of NVDA at $180.
+        assertEq(nvda.balanceOf(rescuer), uint256(88_000e18) / 180, "bonus parameter ignored");
+    }
+
+    function test_underwaterForeclosureHandsOverAllTheCollateral() public {
+        (uint256 id, address rescuer) = _defaultedNote();
+        // 900 NVDA at $90 is $81,000: less than principal plus bonus, so nothing is left to return.
+        price.setPrice(address(nvda), 90 * PRICE_ONE);
+        uint256 borrowerBefore = nvda.balanceOf(BORROWER);
+
+        vm.prank(rescuer);
+        repo.foreclose(id);
+
+        assertEq(nvda.balanceOf(rescuer), 900e18, "underwater collateral not fully delivered");
+        assertEq(nvda.balanceOf(BORROWER), borrowerBefore, "borrower refunded from an underwater note");
+    }
+
+    function test_foreclosureNeverPaysOutAnotherNotesCollateral() public {
+        (uint256 id, address rescuer) = _defaultedNote();
+        // A second, healthy note keeps its collateral in the same contract.
+        vm.prank(SAVER);
+        uint256 other = repo.lend(5_000 * USDG_ONE, TERM);
+        vm.prank(BORROWER);
+        repo.borrow(other, address(nvda), 100e18);
+        price.setPrice(address(nvda), 50 * PRICE_ONE);
+
+        vm.prank(rescuer);
+        repo.foreclose(id);
+
+        assertEq(nvda.balanceOf(rescuer), 900e18, "forecloser paid more than the note's own collateral");
+        assertEq(nvda.balanceOf(address(repo)), 100e18, "other note's collateral touched");
     }
 
     function test_haltDefersForeclosureWithoutLosingTheClaim() public {
@@ -167,7 +238,7 @@ contract TermRepoTest is Base {
         nvda.setTokenPaused(false);
         repo.foreclose(id);
         vm.stopPrank();
-        assertEq(nvda.balanceOf(rescuer), 900e18, "claim lost across the halt");
+        assertEq(nvda.balanceOf(rescuer), uint256(84_000e18) / 180, "claim lost across the halt");
     }
 
     function test_unknownTermIsRefused() public {

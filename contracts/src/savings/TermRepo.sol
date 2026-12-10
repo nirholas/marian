@@ -96,6 +96,8 @@ contract TermRepo is Ownable, ReentrancyGuard {
     event Repaid(uint256 indexed id, uint256 principal);
     event Redeemed(uint256 indexed id, address indexed lender, uint256 amount);
     event Foreclosed(uint256 indexed id, address indexed by, uint256 collateralRaw);
+    /// @notice Collateral left over after the forecloser's principal and bonus, returned to the borrower.
+    event SurplusReturned(uint256 indexed id, address indexed borrower, uint256 collateralRaw);
     event Cancelled(uint256 indexed id);
 
     error UnknownTerm(uint32 termSeconds);
@@ -258,24 +260,37 @@ contract TermRepo is Ownable, ReentrancyGuard {
     }
 
     /// @notice After maturity and grace, hand the collateral to whoever makes the lender whole.
-    /// @dev The foreclosing party pays the principal in dollars and receives the collateral plus a
-    ///      bonus, which is the same shape as a liquidation and for the same reason: the lender must
-    ///      end up with dollars, and only someone willing to hold the shares can convert them.
-    ///      During an issuer halt this transfer reverts and foreclosure waits, which is why the
-    ///      collateral requirement carries the halt buffer.
-    function foreclose(uint256 id) external nonReentrant {
+    /// @dev The foreclosing party pays the principal in dollars and receives collateral worth that
+    ///      principal plus `foreclosureBonusBps`, priced off the oracle, which is the same shape as a
+    ///      liquidation and for the same reason: the lender must end up with dollars, and only
+    ///      someone willing to hold the shares can convert them. Whatever collateral is left goes
+    ///      back to the borrower, because the over-collateralisation was security for the principal,
+    ///      not a prize for the forecloser. An underwater note hands over all of its collateral and
+    ///      nothing more: the seizure never reaches another note's collateral.
+    ///      During an issuer halt the price is unusable and the transfer would revert, so
+    ///      foreclosure waits, which is why the collateral requirement carries the halt buffer.
+    function foreclose(uint256 id) external nonReentrant returns (uint256 seizedRaw) {
         Note storage n = _notes[id];
         if (n.state != NoteState.Matched) revert WrongState(id, n.state);
         if (block.timestamp < n.maturity) revert NotMature(id);
         if (block.timestamp < uint256(n.maturity) + graceSeconds) revert StillInGrace(id);
 
-        n.state = NoteState.Foreclosed;
         uint256 collateral = n.collateralRaw;
+        uint256 value = _valueOf(n.collateralAsset, collateral);
+        uint256 seizeUsdg = (n.principal * (BPS + foreclosureBonusBps)) / BPS;
+        seizedRaw = value > seizeUsdg ? FixedPointMathLib.fullMulDiv(collateral, seizeUsdg, value) : collateral;
+        uint256 surplus = collateral - seizedRaw;
+
+        n.state = NoteState.Foreclosed;
         n.collateralRaw = 0;
 
         USDG.safeTransferFrom(msg.sender, address(this), n.principal);
-        n.collateralAsset.safeTransfer(msg.sender, collateral);
-        emit Foreclosed(id, msg.sender, collateral);
+        n.collateralAsset.safeTransfer(msg.sender, seizedRaw);
+        if (surplus != 0) {
+            n.collateralAsset.safeTransfer(n.borrower, surplus);
+            emit SurplusReturned(id, n.borrower, surplus);
+        }
+        emit Foreclosed(id, msg.sender, seizedRaw);
     }
 
     /// @notice Is this note collateralised enough right now? A UI shows it; nothing acts on it

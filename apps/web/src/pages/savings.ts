@@ -215,7 +215,7 @@ function view(connection: Connection, state: State): string {
           `<div><strong>What backs it.</strong> Every borrower posts tokenized equity worth
            substantially more than they take, sized with an extra buffer for the possibility that
            the issuer freezes the collateral. If a borrower does not repay, anyone can pay the
-           principal and take the collateral, which is what makes you whole.</div>`,
+           principal and take collateral worth it plus a small bonus, which is what makes you whole.</div>`,
         )}
       </div>
     </div>`}`;

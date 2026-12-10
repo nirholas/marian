@@ -40,9 +40,16 @@ nothing acts on it before maturity.
 
 ## Default
 
-After maturity plus a grace period, anyone may `foreclose`: pay the principal in dollars, take the
-collateral. That is what makes the lender whole, and it is why the lender's claim does not depend on
-the borrower's cooperation.
+After maturity plus a grace period, anyone may `foreclose`: pay the principal in dollars and receive
+collateral worth that principal plus `foreclosureBonusBps` (5% by default, at most 20%), priced off
+the oracle. That is what makes the lender whole, and it is why the lender's claim does not depend on
+the borrower's cooperation. The bonus is the forecloser's reason to act; whatever collateral is left
+after it goes back to the borrower (`SurplusReturned`), because the over-collateralisation secured the
+principal and was never the forecloser's to keep. An underwater note hands over all of its own
+collateral and nothing more. `test_forecloserGetsPrincipalPlusTheBonusAndTheBorrowerKeepsTheRest`,
+`test_underwaterForeclosureHandsOverAllTheCollateral` and
+`test_foreclosureNeverPaysOutAnotherNotesCollateral` cover those cases.
 
-During an issuer halt the collateral transfer reverts and foreclosure defers, with the claim
+During an issuer halt the oracle has no usable price and the collateral transfer would revert, so
+foreclosure defers, with the claim
 unchanged when it resumes. `test_haltDefersForeclosureWithoutLosingTheClaim` covers exactly that.

@@ -13,7 +13,7 @@
 
 Marian is a set of Solidity contracts for Robinhood Chain, with a TypeScript SDK and a web app, that lets holders of tokenized equities write fully collateralised covered calls and cash-secured puts, borrow against their shares, lock dollars at a fixed term rate, and sell the payouts their shares will earn. All four share one asset registry and one halt-aware price source.
 
-**Status:** no audit is recorded anywhere in the repo, and no mainnet deployment is claimed. The addresses in `packages/sdk/src/addresses.ts` are written by `scripts/demo.mjs` from a deployment onto a local fork. Foundry, Solidity 0.8.28, 100 contract tests (90 run offline, 10 fork tests need `RHC_RPC_URL`). There is no root `LICENSE` file, although the README says MIT, see [Licence](#licence).
+**Status:** no audit is recorded anywhere in the repo, and no mainnet deployment is claimed. The addresses in `packages/sdk/src/addresses.ts` are written by `scripts/demo.mjs` from a deployment onto a local fork. Foundry, Solidity 0.8.28, 104 contract tests (94 run offline, 10 fork tests need `RHC_RPC_URL`). There is no root `LICENSE` file, although the README says MIT, see [Licence](#licence).
 
 Four things you can do with tokenized equities on [Robinhood Chain](https://robinhoodchain.blockscout.com),
 each of which fits in one sentence and none of which asks you to learn a new word.
@@ -91,7 +91,7 @@ node scripts/check-web.mjs http://localhost:5273                   # every page,
 ## Repository
 
 ```
-contracts/          Foundry. 100 tests, 10 of them against the live chain.
+contracts/          Foundry. 104 tests, 10 of them against the live chain.
   src/core/         AssetRegistry, EquityOracle, Corporate
   src/paid/         PaidOrders, OptionMath, VolSurface, UnderwriterVault, UniswapV3Venue
   src/credit/       CreditLine

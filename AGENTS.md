@@ -29,7 +29,7 @@ pnpm install
 
 | Task | Command |
 |---|---|
-| contract tests | `pnpm forge:test` (90 pass offline) |
+| contract tests | `pnpm forge:test` (94 pass offline) |
 | fork tests | `RHC_RPC_URL=<rpc> pnpm fork:test` (10 more) |
 | everything | `pnpm test` (workspace tests plus contract tests) |
 | build | `pnpm run build` |
