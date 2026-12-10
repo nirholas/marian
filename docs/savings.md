@@ -51,5 +51,13 @@ collateral and nothing more. `test_forecloserGetsPrincipalPlusTheBonusAndTheBorr
 `test_foreclosureNeverPaysOutAnotherNotesCollateral` cover those cases.
 
 During an issuer halt the oracle has no usable price and the collateral transfer would revert, so
-foreclosure defers, with the claim
-unchanged when it resumes. `test_haltDefersForeclosureWithoutLosingTheClaim` covers exactly that.
+foreclosure defers, with the claim unchanged when it resumes.
+`test_haltDefersForeclosureWithoutLosingTheClaim` covers exactly that.
+
+## Invariants
+
+`contracts/test/TermRepo.invariant.t.sol` drives the contract through random sequences of lend,
+cancel, borrow, repay, foreclose and redeem, with price moves, issuer halts and time passing, and
+checks after every call that the dollars held equal exactly what lenders are owed, that the collateral
+held equals exactly the collateral of matched notes, that no call pays out more than the note records,
+and that a foreclosure gives the forecloser principal plus bonus and the borrower the rest.
