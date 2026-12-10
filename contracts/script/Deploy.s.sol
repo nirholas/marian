@@ -21,8 +21,9 @@ import {AccrualStrip} from "../src/strip/AccrualStrip.sol";
 ///      afterwards, so the venue must exist before the vault and the vault must be registered after
 ///      both. Everything else is independent.
 ///
-///      Assets are configured from `data/assets.json` by `scripts/deploy.mjs`, which passes them in
-///      rather than having this script hardcode a list that would rot. A deployment with no assets
+///      Assets are not configured here. `scripts/refresh-assets.mjs` verifies tickers into
+///      `data/assets.json` and `scripts/demo.mjs` configures them on a fork, rather than having this
+///      script hardcode a list that would rot. A deployment with no assets
 ///      configured is a valid intermediate state: nothing can be written against a ticker the
 ///      registry has never heard of.
 contract Deploy is Script {

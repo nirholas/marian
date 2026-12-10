@@ -3,8 +3,11 @@
 Typed client for the Marian contracts on Robinhood Chain: ABIs, addresses, chain config, unit
 conversions, and the arithmetic a UI needs before a user has committed to anything.
 
+`@marian/sdk` is not published to npm. Use it from this workspace:
+
 ```bash
-pnpm add @marian/sdk viem
+pnpm install
+pnpm --filter @marian/sdk build
 ```
 
 ## The units, which are the reason this package exists

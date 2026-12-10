@@ -7,8 +7,9 @@ a Uniswap v3 deployment with real depth in USDG pairs, and an issuer publishing 
 ## What it refuses to do is the point
 
 A feed for an ordinary ERC-20 has one failure mode: a stale or manipulated price. An equity here has
-four more, and each is a distinct `PriceStatus` rather than a number that quietly keeps being
-served.
+halts and corporate actions as well, so the oracle refuses in five distinct ways, each its own
+`PriceStatus` rather than a number that quietly keeps being served. (It also answers `NoConfig`
+for an asset nobody configured and `NoQuote` for a price that rounds to zero.)
 
 | Status | When | Why it matters |
 |---|---|---|
