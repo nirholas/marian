@@ -1,12 +1,13 @@
 # marian
 
-> Name your price. Get paid to wait. Covered calls, credit lines, fixed-term savings and payout strips on tokenized equities, each behind one sentence.
+> Marian is a set of Solidity contracts, TypeScript SDK and web app for Robinhood Chain: fully collateralised covered calls and puts, credit lines, fixed-term savings and payout strips on tokenized equities. No audit recorded, no root LICENSE file.
 
 marian is an open-source repository by nirholas, part of the three.ws ecosystem.
 
 ## Docs
 
 - [README](https://github.com/nirholas/marian/blob/HEAD/README.md): install, usage and reference
+- [FAQ](https://github.com/nirholas/marian/blob/HEAD/README.md#faq)
 - [Why this chain, and why these four](https://github.com/nirholas/marian/blob/HEAD/README.md#why-this-chain-and-why-these-four)
 - [Run it](https://github.com/nirholas/marian/blob/HEAD/README.md#run-it)
 - [Repository](https://github.com/nirholas/marian/blob/HEAD/README.md#repository)

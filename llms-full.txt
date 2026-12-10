@@ -1,10 +1,19 @@
 # marian
 
-> Name your price. Get paid to wait. Covered calls, credit lines, fixed-term savings and payout strips on tokenized equities, each behind one sentence.
+> Marian is a set of Solidity contracts, TypeScript SDK and web app for Robinhood Chain: fully collateralised covered calls and puts, credit lines, fixed-term savings and payout strips on tokenized equities. No audit recorded, no root LICENSE file.
 
 # Marian
 
+<!-- three.ws:badges -->
+[![GitHub stars](https://img.shields.io/github/stars/nirholas/marian?style=flat&logo=github)](https://github.com/nirholas/marian/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/marian?style=flat)](https://github.com/nirholas/marian/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/marian/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/marian/blob/HEAD/AGENTS.md)
+<!-- /three.ws:badges -->
+
+
 **Name your price. Get paid to wait.**
+
+Marian is a set of Solidity contracts for Robinhood Chain, with a TypeScript SDK and a web app, that lets holders of tokenized equities write fully collateralised covered calls and cash-secured puts, borrow against their shares, lock dollars at a fixed term rate, and sell the payouts their shares will earn. All four share one asset registry and one halt-aware price source.
+
+**Status:** no audit is recorded anywhere in the repo, and no mainnet deployment is claimed. The addresses in `packages/sdk/src/addresses.ts` are written by `scripts/demo.mjs` from a deployment onto a local fork. Foundry, Solidity 0.8.28, 100 contract tests (90 run offline, 10 fork tests need `RHC_RPC_URL`). There is no root `LICENSE` file, although the README says MIT, see [Licence](#licence).
 
 Four things you can do with tokenized equities on [Robinhood Chain](https://robinhoodchain.blockscout.com),
 each of which fits in one sentence and none of which asks you to learn a new word.
@@ -52,7 +61,7 @@ That makes a payout strippable in the most literal way available anywhere in DeF
 **And there is no price oracle on this chain at all.** No Chainlink, no Pyth, no first-party feed.
 There is a Uniswap v3 deployment with real depth in USDG pairs and an issuer publishing halt flags.
 [`EquityOracle`](contracts/src/core/EquityOracle.sol) is what those two facts add up to, including
-the four distinct reasons it refuses to answer.
+the five distinct reasons it refuses to answer, each a `PriceStatus` of its own (see [`docs/oracle.md`](docs/oracle.md)).
 
 ---
 
@@ -119,9 +128,47 @@ a mechanism they cannot picture, and the last is where retail has historically b
 history and says plainly that it is materially below the underlying company's real dividend. That
 number is unflattering and it is the number.
 
+## FAQ
+
+### What is Marian?
+
+A set of Solidity contracts (Foundry, Solidity 0.8.28) for Robinhood Chain's tokenized equities, plus a TypeScript SDK (`@marian/sdk`) and a Vite web app. It has four products: paid orders (covered calls and cash-secured puts, `PaidOrders`), borrowing (`CreditLine`), fixed-term savings (`TermRepo`) and payout strips (`AccrualStrip`).
+
+### How do I run it?
+
+`pnpm install`, then `node scripts/demo.mjs` forks Robinhood Chain, deploys every contract, configures 12 verified tickers, seeds the vault and lending pool, and stays up. `pnpm dev` serves the app on http://localhost:5273. `node scripts/demo.mjs --check` asserts every surface and exits. The contract tests alone are `pnpm forge:test`.
+
+### Can a covered call be liquidated?
+
+No. The writer's obligation is escrowed in full when the option is written (shares for a call, dollars for a put), so there is no margin engine, no maintenance ratio and no liquidator in the options venue. Settlement pays the long out of that escrow, not out of a counterparty's cash.
+
+### What does a halt do to each product?
+
+The issuer can pause a token, and while paused every transfer reverts. `EquityOracle` then answers `TokenPaused` instead of a price. `PaidOrders.settle` reverts with `PriceUnavailable` until the halt lifts. `CreditLine` prices the risk in with a per-ticker halt buffer that lowers borrowing capacity (`maxLtvBps * (1 - haltBufferBps)`), and `TermRepo` foreclosure defers during a halt with the claim unchanged. `docs/halts.md` has the full table, and each row is a test.
+
+### Where does the price come from?
+
+There is no Chainlink, Pyth or first-party feed on the chain, per `docs/oracle.md`. `EquityOracle` reads a Uniswap v3 pool's TWAP and refuses to answer when the token or its price is paused by the issuer, when a multiplier change is scheduled inside the blackout, when the TWAP is unavailable, or when the TWAP and the current tick disagree beyond a per-ticker band. Callers use `tryValueOf` (value plus reason) or `valueOf` (value or revert).
+
+### Who can change settings?
+
+The core contracts have an owner. The owner can allow buyers, the fee sink and the risk-free rate on `PaidOrders`, configure assets in `AssetRegistry` and `EquityOracle`, set terms on `TermRepo`, liquidation parameters on `CreditLine` and the fee on `AccrualStrip`, and allow reporters on `VolSurface`, which is itself bounded by a move limit, a vol range and a staleness cliff. Read the contracts before depending on them.
+
+### Who takes the other side of a covered call?
+
+`PaidOrders` polls up to eight registered `IOptionBuyer` contracts and routes the writer to the best bid. The protocol's own `UnderwriterVault` is one of them. It bids below the volatility surface (`volHaircutBps`) and takes an `edgeBps` cut, and `maxPremiumPerTradeUsdg`, `maxOpenPremiumUsdg` and `minCashBps` cap its exposure.
+
+### Is it deployed, audited or licensed?
+
+No audit is recorded in the repo. No mainnet deployment is claimed: `docs/deploy.md` describes a fork demo and the `Deploy.s.sol` script for a real network. The README says MIT, but there is no root `LICENSE` file.
+
+### How do I deploy it to a real network?
+
+`forge script script/Deploy.s.sol:Deploy --root contracts --rpc-url "$RHC_RPC_URL" --broadcast` with `USDG_ADDRESS` and `SWAP_ROUTER_02` set (`MARIAN_OWNER`, `FEE_SINK` and `USDG_DECIMALS` are optional). A fresh deployment is inert until each ticker is configured in `AssetRegistry`, `EquityOracle`, `UniswapV3Venue` and `VolSurface`, as `docs/deploy.md` lists.
+
 ## Licence
 
-MIT.
+The README has always said MIT, but the repository has no root `LICENSE` file, so GitHub detects no licence. Until the owner adds one, treat the code as all rights reserved. (`plugins/marian-sdk` carries its own Apache-2.0 `LICENSE`.)
 
 ## Star History
 
