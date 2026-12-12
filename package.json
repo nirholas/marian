@@ -15,7 +15,7 @@
     "measure:accrual": "node scripts/measure-accrual.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.20.2",
+    "@types/node": "^26.6.11",
     "playwright": "^1.65.2",
     "typescript": "^5.6.0",
     "viem": "^2.58.10",
