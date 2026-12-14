@@ -1,4 +1,4 @@
-import { defineChain } from 'viem';
+import { defineChain, type Chain } from 'viem';
 
 /**
  * Robinhood Chain, where the tokenized equities this protocol is written against actually live.
@@ -7,7 +7,7 @@ import { defineChain } from 'viem';
  * official endpoint prunes state aggressively and `robinhood.drpc.org` does not implement several
  * standard methods, so neither is a safe default for a client that reads history.
  */
-export const robinhoodChain = defineChain({
+export const robinhoodChain: Chain = defineChain({
   id: 4663,
   name: 'Robinhood Chain',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
@@ -23,7 +23,7 @@ export const robinhoodChain = defineChain({
   blockExplorers: { default: { name: 'Blockscout', url: 'https://robinhoodchain.blockscout.com' } },
 });
 
-export const robinhoodTestnet = defineChain({
+export const robinhoodTestnet: Chain = defineChain({
   id: 46630,
   name: 'Robinhood Chain Testnet',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },

@@ -17,7 +17,6 @@
       "vite/client",
       "node"
     ],
-    "baseUrl": ".",
     "paths": {
       "@marian/sdk": [
         "../../packages/sdk/src/index.ts"
