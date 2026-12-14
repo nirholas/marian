@@ -10,5 +10,5 @@
     "test": "tsc --noEmit"
   },
   "dependencies": { "viem": "^2.58.11" },
-  "devDependencies": { "typescript": "^7.0.2", "vite": "^6.4.5" }
+  "devDependencies": { "typescript": "^7.0.2", "vite": "^8.4.2" }
 }

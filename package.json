@@ -19,7 +19,7 @@
     "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "viem": "^2.58.11",
-    "vite": "^6.4.5"
+    "vite": "^8.4.2"
   },
   "homepage": "https://github.com/nirholas/marian#readme",
   "repository": {
