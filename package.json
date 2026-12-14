@@ -16,9 +16,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
-    "playwright": "^1.65.2",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
-    "viem": "^2.58.10",
+    "viem": "^2.58.11",
     "vite": "^6.4.5"
   },
   "homepage": "https://github.com/nirholas/marian#readme",
