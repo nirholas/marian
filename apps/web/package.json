@@ -9,6 +9,6 @@
     "preview": "vite preview",
     "test": "tsc --noEmit"
   },
-  "dependencies": { "viem": "^2.58.13" },
-  "devDependencies": { "typescript": "^7.0.2", "vite": "^8.4.4" }
+  "dependencies": { "viem": "^2.58.15" },
+  "devDependencies": { "typescript": "^7.1.2", "vite": "^8.4.5" }
 }

@@ -16,10 +16,10 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "playwright": "^1.66.0",
-    "typescript": "^7.0.2",
-    "viem": "^2.58.13",
-    "vite": "^8.4.4"
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "viem": "^2.58.15",
+    "vite": "^8.4.5"
   },
   "homepage": "https://github.com/nirholas/marian#readme",
   "repository": {
